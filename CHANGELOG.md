@@ -2,6 +2,11 @@
 
 Alle nennenswerten Änderungen an BananaLootline. Neueste Version oben.
 
+## 0.24.6
+
+- **„Per item" zeigt alle Upgrades, scrollbar.** Bisher standen dort höchstens sechs Vorschläge, und bei aktivem Quellenfilter wurden nur die 40 besten Kandidaten überhaupt geprüft — ein Jäger auf Stufe 60 sah für seine Distanzwaffe genau ein Upgrade. Jetzt kommen bis zu 100 Vorschläge pro Platz; das Mausrad oder die Bildlaufleiste blättert, oben rechts steht „23 gefunden 1-6".
+- `tools/test_slotscroll.lua` prüft Anfrage, Blättern, Grenzen und Platzwechsel.
+
 ## 0.24.5
 
 - **Keine Fundorte mehr im Item-Tooltip.** Beim Überfahren eines Items (z. B. in der Tasche) hing unten ein Block „BananaLootline" mit Fundorten und Dropchancen. In Taschen-Addons, die den Tooltip laufend neu setzen, blitzte er nur kurz auf und verschwand wieder. Er ist jetzt standardmäßig aus; eine alte gespeicherte Einstellung wird einmal zurückgesetzt. Wer ihn haben möchte: `/bll tooltip` schaltet ihn ein und aus.
