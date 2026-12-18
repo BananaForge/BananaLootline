@@ -1638,6 +1638,8 @@ function UI:BuildDetailPane()
       end
     end)
 
+    row:EnableMouseWheel(true)
+    row:SetScript("OnMouseWheel", function() if pane.wheel then pane.wheel() end end)
     row:Hide()
     pane.rows[i] = row
   end
@@ -1667,11 +1669,19 @@ function UI:BuildDetailPane()
     -- Pruefung, zeichnete das Mausrad in der Einzelansicht die zuletzt
     -- aufgebaute Lootline wieder ueber das Fenster - die Zeilen waren
     -- nur versteckt, ihre Daten standen noch in pane.list.
-    if not pane.listView then return end
     local d = arg1 or 0
+    if not pane.listView then
+      -- Einzelansicht: in den Vorschlaegen blaettern
+      if pane.slotUps then
+        pane.slotOffset = (pane.slotOffset or 0) - d
+        BLL.UI:RenderSlotRows()
+      end
+      return
+    end
     pane.offset = (pane.offset or 1) - d * 2
     BLL.UI:RenderList()
   end
+  pane.wheel = Wheel
 
   for i = 1, LL_ROWS do
     local row = CreateFrame("Button", nil, pane)
@@ -1814,6 +1824,11 @@ function UI:BuildDetailPane()
   track:SetVertexColor(0, 0, 0, 0.4)
   sb:SetScript("OnValueChanged", function()
     if pane.scrollLock then return end
+    if not pane.listView then
+      pane.slotOffset = math.floor(this:GetValue() + 0.5)
+      BLL.UI:RenderSlotRows()
+      return
+    end
     pane.offset = math.floor(this:GetValue() + 0.5)
     BLL.UI:RenderList()
   end)
@@ -1851,6 +1866,7 @@ function UI:ResetList(view)
   pane.slotView:Hide()
   if pane.listView ~= view then pane.offset = 1 end
   pane.listView = view
+  pane.slotUps = nil
   pane.list = {}
 
   -- Quellen-Dropdown im Wegplan; in "Pro Item" setzt ShowDetail ihn,
@@ -2223,6 +2239,10 @@ function UI:RenderDetail()
   end
 end
 
+-- Hoechstzahl der Vorschlaege in "Pro Item". Mehr gibt es fuer einen
+-- Platz praktisch nie; die Grenze haelt nur die Quellensuche bezahlbar.
+UI.SLOT_MAX = 100
+
 function UI:ShowDetail(slotKey)
   local pane = self.detail
   local sv = pane.slotView
@@ -2231,6 +2251,7 @@ function UI:ShowDetail(slotKey)
   end
   if pane.scroll then pane.scroll:Hide() end
   pane.listView = nil
+  pane.slotUps = nil
   if pane.sourceBtn then
     pane.sourceBtn:SetText(self:SourceButtonText(false))
     pane.sourceBtn:Show()
@@ -2326,10 +2347,17 @@ function UI:ShowDetail(slotKey)
   -- Standard: nur Teile, zu denen eine erreichbare Quelle bekannt ist.
   -- Ohne Haken auch die ohne Fundort (Altlasten der Datenbank, Teile
   -- ausser Reichweite).
+  -- Alle Verbesserungen fuer den Platz, nicht nur so viele wie Zeilen
+  -- sichtbar sind; das Mausrad blaettert. Bis 0.24.5 waren es hoechstens
+  -- sechs, und bei aktivem Quellenfilter wurden nur die 40 besten
+  -- Kandidaten ueberhaupt angesehen - ein Jaeger auf Stufe 60 sah fuer
+  -- seine Distanzwaffe genau ein einziges Upgrade.
   local accept = BLL.Candidates.SlotViewAccept and BLL.Candidates:SlotViewAccept() or nil
-  local scan = accept and BLL.Candidates.LOOTLINE_SCAN or nil
-  local ups = BLL.Candidates:GetUpgrades(slotKey, table.getn(pane.rows), accept, scan)
+  local ups = BLL.Candidates:GetUpgrades(slotKey, UI.SLOT_MAX, accept, nil)
   local n = table.getn(ups or {})
+  if pane.slotKeyShown ~= slotKey then pane.slotOffset = 0 end
+  pane.slotKeyShown = slotKey
+  pane.slotUps = nil
   if n == 0 then
     local nothing = "|cff888888"
       .. (BLL.locale == "deDE" and "Nichts Besseres in deinem Stufenbereich."
@@ -2346,12 +2374,54 @@ function UI:ShowDetail(slotKey)
   sv.secUp.right:SetText("|cff888888" .. n
     .. (BLL.locale == "deDE" and " gefunden" or " found") .. "|r")
 
+  pane.slotUps = ups
+  self:RenderSlotRows()
+end
+
+-- Zeichnet die sichtbaren Vorschlaege ab pane.slotOffset. Das Mausrad
+-- ruft nur das hier auf, ohne die Kandidaten neu zu berechnen.
+function UI:RenderSlotRows()
+  local pane = self.detail
+  local ups = pane and pane.slotUps
+  if not ups then return end
+  local measure = pane.measure
+  local total = table.getn(ups)
+  local rows = table.getn(pane.rows)
+  local maxOff = math.max(0, total - rows)
+  local off = math.max(0, math.min(pane.slotOffset or 0, maxOff))
+  pane.slotOffset = off
+
   local SKIP_DIFF = { WEAPON_MIN = true, WEAPON_MAX = true }
   local weights = BLL.Weights:Get()
   local de = (BLL.locale == "deDE")
 
+  for i = 1, rows do
+    pane.rows[i]:Hide()
+    pane.rows[i].itemID = nil
+    pane.rows[i].questID = nil
+  end
+  local n = math.min(rows, total - off)
+
+  -- Bildlaufleiste nur, wenn es mehr gibt als Zeilen
+  if pane.scroll then
+    if maxOff > 0 then
+      pane.scrollLock = true
+      pane.scroll:SetMinMaxValues(0, maxOff)
+      pane.scroll:SetValue(off)
+      pane.scrollLock = nil
+      pane.scroll:Show()
+    else
+      pane.scroll:Hide()
+    end
+  end
+  if pane.slotView and pane.slotView.secUp then
+    local range = (maxOff > 0) and ("  " .. (off + 1) .. "-" .. (off + n)) or ""
+    pane.slotView.secUp.right:SetText("|cff888888" .. total
+      .. (de and " gefunden" or " found") .. range .. "|r")
+  end
+
   for i = 1, n do
-    local u = ups[i]
+    local u = ups[off + i]
     local row = pane.rows[i]
     row.itemID = u.id
     -- Questbelohnung: Klick zeigt die Questreihe
