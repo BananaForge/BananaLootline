@@ -115,6 +115,14 @@ check(string.find(txt, "Klassenlehrer", 1, true) and string.find(txt, "Berufsleh
 check(string.find(txt, "Stufe 20", 1, true), "naechste Stufe im Menue")
 check(BLL:FormatMoney(14700) == "1g 47s", "Geld formatiert")
 
+-- 6b. Lange Hinweise auf mehrere Zeilen verteilt (eine Zeile = ein Textzeile)
+for _, e in ipairs(BLL.Extras:Entries()) do
+  if e.kind == "line" and not e.spell and e.text then
+    local plain = string.gsub(string.gsub(e.text, "|c%x%x%x%x%x%x%x%x", ""), "|r", "")
+    check(string.len(plain) <= BLL.Extras.WRAP + 12, "Hinweiszeile zu lang: " .. plain)
+  end
+end
+
 -- 7. Aufklappen: Stufen und Berufe starten zu, "jetzt lernbar" offen
 local function find(list, pat)
   for _, e in ipairs(list) do if e.text and string.find(e.text, pat, 1, true) then return e end end

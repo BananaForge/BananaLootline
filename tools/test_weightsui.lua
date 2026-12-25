@@ -62,4 +62,17 @@ for _, k in ipairs({ "WT_TITLE", "WT_TIP", "WT_PRESET", "WT_PRESET_NONE", "WT_AP
 end
 for _, g in ipairs(X.GROUPS) do check(BLL.L[g.key] and BLL.L[g.key] ~= g.key, "Gruppe " .. g.key) end
 
+-- 9. Hoch/Runter-Knoepfe: Schritt 0.1, fein 0.01 bei Ruestung, Shift zehnfach, nie unter 0
+X:Load()
+X.work.AGI = 2.5
+check(X:Step("AGI", 1) == 2.6 and X.work.AGI == 2.6, "AGI hoch")
+check(X:Step("AGI", -1, true) == 1.6, "AGI Shift runter")
+X.work.ARMOR = 0.02
+check(X:Step("ARMOR", -1) == 0.01, "Ruestung fein runter")
+check(X:Step("ARMOR", -1) == 0 and X.work.ARMOR == nil, "Ruestung auf 0")
+check(X:Step("ARMOR", -1) == 0, "nicht unter 0")
+X.work.SPI = nil
+check(X:Step("SPI", 1) == 0.1, "leerer Wert hoch")
+for _, k in ipairs({ "WT_UP", "WT_DOWN", "WT_STEP_TIP" }) do check(BLL.L[k] and BLL.L[k] ~= k, "Text fehlt: " .. k) end
+
 if ok then print("ALLE TESTS OK") end
