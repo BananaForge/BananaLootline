@@ -19,7 +19,7 @@ done
 
 # 3. Funktionstests
 for t in tools/test_*.lua; do
-  out="$("$LUA" "$t" 2>&1)"
+  out="$("$LUA" -e 'dofile("tools/compat112.lua")' "$t" 2>&1)"
   if echo "$out" | tail -1 | grep -q "ALLE TESTS OK"; then
     printf "ok    %s\n" "$t"
   else

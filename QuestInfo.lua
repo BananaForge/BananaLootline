@@ -195,7 +195,7 @@ end
 
 function QI:Frame()
   if self.frame then return self.frame end
-  local f = CreateFrame("Frame", "BananaLootlineQuestFrame", UIParent)
+  local f = BBCreateFrame("Frame", "BananaLootlineQuestFrame", UIParent)
   f:SetWidth(420); f:SetHeight(200)
   f:SetPoint("CENTER", UIParent, "CENTER", 0, 60)
   f:SetBackdrop({
@@ -219,7 +219,7 @@ function QI:Frame()
   title:SetWidth(360)
   f.title = title
 
-  local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
+  local close = BBCreateFrame("Button", nil, f, "UIPanelCloseButton")
   close:SetPoint("TOPRIGHT", f, "TOPRIGHT", -6, -6)
 
   local body = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -232,7 +232,7 @@ function QI:Frame()
   -- Mit pfQuest: die Quest auf der Karte zeigen. pfQuests eigene
   -- Suche, ueber pcall - fehlt die Funktion in einer Fassung, bleibt
   -- es bei einer Meldung.
-  local map = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  local map = BBCreateFrame("Button", nil, f, "UIPanelButtonTemplate")
   map:SetWidth(150); map:SetHeight(22)
   map:SetPoint("BOTTOM", f, "BOTTOM", 0, 18)
   map:SetScript("OnClick", function() QI:ShowOnMap() end)

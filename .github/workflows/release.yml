@@ -56,7 +56,7 @@ jobs:
         if: env.SKIP != '1'
         run: |
           mkdir -p dist/BananaLootline
-          cp BananaLootline.toc *.lua README.md LICENSE CHANGELOG.md dist/BananaLootline/
+          cp *.toc *.lua README.md LICENSE CHANGELOG.md dist/BananaLootline/
           cp -r Data Images dist/BananaLootline/
           cd dist && zip -r "BananaLootline-${VERSION}.zip" BananaLootline
 

@@ -23,7 +23,7 @@ local Scanner = BLL.Scanner
 -- Versteckter Scan-Tooltip
 ------------------------------------------------------------------
 
-local scanTip = CreateFrame("GameTooltip", "BananaLootlineScanTooltip", nil, "GameTooltipTemplate")
+local scanTip = BBCreateFrame("GameTooltip", "BananaLootlineScanTooltip", nil, "GameTooltipTemplate")
 scanTip:SetOwner(WorldFrame, "ANCHOR_NONE")
 
 Scanner.tooltip = scanTip
@@ -128,8 +128,8 @@ local MAX_TOOLTIP_LINES = 40
 
 local function WipeScanTooltip()
   for i = 1, MAX_TOOLTIP_LINES do
-    local left  = getglobal("BananaLootlineScanTooltipTextLeft" .. i)
-    local right = getglobal("BananaLootlineScanTooltipTextRight" .. i)
+    local left  = BBGetGlobal("BananaLootlineScanTooltipTextLeft" .. i)
+    local right = BBGetGlobal("BananaLootlineScanTooltipTextRight" .. i)
     if left  then left:SetText("")  end
     if right then right:SetText("") end
   end
@@ -161,8 +161,8 @@ function Scanner:GetLines(item)
   local lines = {}
   local n = scanTip:NumLines()
   for i = 1, n do
-    local left = getglobal("BananaLootlineScanTooltipTextLeft" .. i)
-    local right = getglobal("BananaLootlineScanTooltipTextRight" .. i)
+    local left = BBGetGlobal("BananaLootlineScanTooltipTextLeft" .. i)
+    local right = BBGetGlobal("BananaLootlineScanTooltipTextRight" .. i)
     local lt = left and left:GetText()
     local rt = right and right:GetText()
     if lt and lt ~= "" then table.insert(lines, lt) end
@@ -425,8 +425,8 @@ function Scanner:CompareTooltip(item)
 
     local got = {}
     for i = 1, n do
-      local l = getglobal("BananaLootlineScanTooltipTextLeft" .. i)
-      local r = getglobal("BananaLootlineScanTooltipTextRight" .. i)
+      local l = BBGetGlobal("BananaLootlineScanTooltipTextLeft" .. i)
+      local r = BBGetGlobal("BananaLootlineScanTooltipTextRight" .. i)
       local lt = l and l:GetText()
       local rt = r and r:GetText()
       if lt and lt ~= "" then table.insert(got, "L" .. i .. ": " .. lt) end

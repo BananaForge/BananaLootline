@@ -276,7 +276,7 @@ function UI:Init()
   -- Slotansicht ist der Sonderfall, den man gezielt anklickt.
   self.viewMode = self.viewMode or "lootline"
 
-  local f = CreateFrame("Frame", "BananaLootlineFrame", UIParent)
+  local f = BBCreateFrame("Frame", "BananaLootlineFrame", UIParent)
   f:SetWidth(WIDTH)
   f:SetHeight(HEIGHT)
   f:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
@@ -323,12 +323,12 @@ function UI:Init()
 
   -- Die Unterzeile ist zugleich die Spec-Auswahl. Erkannt wird weiter
   -- automatisch; der Klick erlaubt, das zu ueberstimmen.
-  local specBtn = CreateFrame("Button", nil, f)
+  local specBtn = BBCreateFrame("Button", nil, f)
   specBtn:SetPoint("TOPLEFT", subtitle, "TOPLEFT", -4, 2)
   specBtn:SetPoint("BOTTOMRIGHT", subtitle, "BOTTOMRIGHT", 4, -2)
   specBtn:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight")
 
-  local specDD = CreateFrame("Frame", "BananaLootlineSpecDD", f, "UIDropDownMenuTemplate")
+  local specDD = BBCreateFrame("Frame", "BananaLootlineSpecDD", f, "UIDropDownMenuTemplate")
   specDD:Hide()
   specDD.initialize = function()
     local L = BLL.L
@@ -349,7 +349,7 @@ function UI:Init()
       and (" (" .. W:SpecName(specs[detected].name) .. ")")
       or (" (" .. L["NO_SPEC"] .. ")"))
     auto.checked = (chosen == nil)
-    auto.func = function() UI:ChooseSpec(nil) end
+    auto.func = function(btn) local this = btn or this; UI:ChooseSpec(nil) end
     UIDropDownMenu_AddButton(auto)
 
     for i = 1, 3 do
@@ -358,7 +358,7 @@ function UI:Init()
         info.text = W:SpecName(specs[i].name)
         info.value = i
         info.checked = (chosen == i)
-        info.func = function() UI:ChooseSpec(this.value) end
+        info.func = function(btn) local this = btn or this; UI:ChooseSpec(this.value) end
         UIDropDownMenu_AddButton(info)
       end
     end
@@ -377,12 +377,12 @@ function UI:Init()
   self.specBtn = specBtn
 
   -- Schliessen
-  local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
+  local close = BBCreateFrame("Button", nil, f, "UIPanelCloseButton")
   close:SetPoint("TOPRIGHT", f, "TOPRIGHT", -4, -4)
 
   -- Dankeschoen-Knopf links neben dem Schliessen-Knopf, wie in
   -- BananaRepublik: klein, dezent, oeffnet das Dankesfenster.
-  local infoBtn = CreateFrame("Button", nil, f)
+  local infoBtn = BBCreateFrame("Button", nil, f)
   infoBtn:SetWidth(16)
   infoBtn:SetHeight(16)
   infoBtn:SetPoint("RIGHT", close, "LEFT", -2, 0)
@@ -411,7 +411,7 @@ function UI:Init()
   -- Sprachknoepfe DE / EN links vom Herz. Die aktive Sprache leuchtet
   -- gold, die andere ist grau.
   local function LangButton(code, label, anchorTo, xoff)
-    local b = CreateFrame("Button", nil, f)
+    local b = BBCreateFrame("Button", nil, f)
     b:SetWidth(22)
     b:SetHeight(16)
     b:SetPoint("RIGHT", anchorTo, "LEFT", xoff, 0)
@@ -438,7 +438,7 @@ function UI:Init()
   f.enBtn = LangButton("enUS", "EN", f.deBtn, -2)
 
   -- Neu scannen
-  local rescan = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  local rescan = BBCreateFrame("Button", nil, f, "UIPanelButtonTemplate")
   rescan:SetWidth(90); rescan:SetHeight(20)
   rescan:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 16, 14)
   self.rescanBtn = rescan
@@ -460,7 +460,7 @@ function UI:Init()
   self.viewButtons = {}
   for i = 1, table.getn(VIEWS) do
     local v = VIEWS[i]
-    local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    local b = BBCreateFrame("Button", nil, f, "UIPanelButtonTemplate")
     b:SetWidth(110)
     b:SetHeight(21)
     -- Unter den Titel statt daneben: bei -26 ragten sie in die
@@ -476,7 +476,7 @@ function UI:Init()
   end
 
   -- Upgrades suchen
-  local upgradeBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  local upgradeBtn = BBCreateFrame("Button", nil, f, "UIPanelButtonTemplate")
   upgradeBtn:SetWidth(120); upgradeBtn:SetHeight(20)
   upgradeBtn:SetPoint("LEFT", rescan, "RIGHT", 6, 0)
   upgradeBtn:SetScript("OnClick", function()
@@ -499,7 +499,7 @@ function UI:Init()
 
   local MIN_AHEAD, MAX_AHEAD = 0, 20
 
-  local aheadBox = CreateFrame("Frame", nil, f)
+  local aheadBox = BBCreateFrame("Frame", nil, f)
   aheadBox:SetWidth(64); aheadBox:SetHeight(20)
   aheadBox:SetPoint("LEFT", upgradeBtn, "RIGHT", 10, 0)
 
@@ -537,7 +537,7 @@ function UI:Init()
     return BananaLootlineDB.planAhead or 0
   end
 
-  local aheadMinus = CreateFrame("Button", nil, aheadBox, "UIPanelButtonTemplate")
+  local aheadMinus = BBCreateFrame("Button", nil, aheadBox, "UIPanelButtonTemplate")
   aheadMinus:SetWidth(18); aheadMinus:SetHeight(18)
   aheadMinus:SetPoint("RIGHT", aheadValue, "LEFT", -2, 0)
   aheadMinus:SetText("-")
@@ -545,7 +545,7 @@ function UI:Init()
     SetAhead(CurrentAhead() - 1)
   end)
 
-  local aheadPlus = CreateFrame("Button", nil, aheadBox, "UIPanelButtonTemplate")
+  local aheadPlus = BBCreateFrame("Button", nil, aheadBox, "UIPanelButtonTemplate")
   aheadPlus:SetWidth(18); aheadPlus:SetHeight(18)
   aheadPlus:SetPoint("LEFT", aheadValue, "RIGHT", 2, 0)
   aheadPlus:SetText("+")
@@ -721,7 +721,7 @@ function UI:ShowThanks()
   local tf = self.thanksFrame
 
   if not tf then
-    tf = CreateFrame("Frame", "BananaLootlineThanksFrame", UIParent)
+    tf = BBCreateFrame("Frame", "BananaLootlineThanksFrame", UIParent)
     tf:SetWidth(340)
     tf:SetHeight(275)
     tf:SetPoint("CENTER", UIParent, "CENTER", 0, 40)
@@ -743,7 +743,7 @@ function UI:ShowThanks()
     tt:SetPoint("TOP", tf, "TOP", 0, -18)
     tf.titleFS = tt
 
-    local tclose = CreateFrame("Button", nil, tf, "UIPanelCloseButton")
+    local tclose = BBCreateFrame("Button", nil, tf, "UIPanelCloseButton")
     tclose:SetPoint("TOPRIGHT", tf, "TOPRIGHT", -6, -6)
 
     local body = tf:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -758,7 +758,7 @@ function UI:ShowThanks()
     tf.nameLabelFS = nameLabel
 
     -- Markierbares Feld, damit der Name mit Strg+C kopiert werden kann
-    local nameBox = CreateFrame("EditBox", nil, tf, "InputBoxTemplate")
+    local nameBox = BBCreateFrame("EditBox", nil, tf, "InputBoxTemplate")
     nameBox:SetWidth(150)
     nameBox:SetHeight(20)
     nameBox:SetPoint("LEFT", nameLabel, "RIGHT", 12, 0)
@@ -779,7 +779,7 @@ function UI:ShowThanks()
     tf.hint = hint
 
     -- Traegt den Empfaenger ein, wenn der Briefkasten offen ist
-    local mailBtn = CreateFrame("Button", nil, tf, "UIPanelButtonTemplate")
+    local mailBtn = BBCreateFrame("Button", nil, tf, "UIPanelButtonTemplate")
     mailBtn:SetWidth(150)
     mailBtn:SetHeight(24)
     mailBtn:SetPoint("BOTTOMLEFT", tf, "BOTTOMLEFT", 24, 22)
@@ -801,7 +801,7 @@ function UI:ShowThanks()
     end)
     tf.mailBtn = mailBtn
 
-    local okBtn = CreateFrame("Button", nil, tf, "UIPanelButtonTemplate")
+    local okBtn = BBCreateFrame("Button", nil, tf, "UIPanelButtonTemplate")
     okBtn:SetWidth(110)
     okBtn:SetHeight(24)
     okBtn:SetPoint("BOTTOMRIGHT", tf, "BOTTOMRIGHT", -24, 22)
@@ -854,7 +854,7 @@ local ICON = 40
 local GAP  = 6
 
 function UI:CreateSlotButton(parent, slotKey)
-  local b = CreateFrame("Button", nil, parent)
+  local b = BBCreateFrame("Button", nil, parent)
   b:SetWidth(ICON)
   b:SetHeight(ICON)
   b.slotKey = slotKey
@@ -926,7 +926,7 @@ end
 function UI:BuildSlotList()
   local f = self.frame
 
-  local doll = CreateFrame("Frame", nil, f)
+  local doll = BBCreateFrame("Frame", nil, f)
   doll:SetWidth(330)
   -- Senkrecht mittig zwischen Logo (endet bei -122) und Knopfleiste
   -- (beginnt bei -666): 544 Pixel Platz, der Block vom Kopf bis zur
@@ -965,7 +965,7 @@ function UI:BuildSlotList()
   -- SetUnit vor dem Anzeigen aufgerufen wird - deshalb passiert das
   -- zusaetzlich bei jedem Oeffnen (siehe RefreshModel).
   ----------------------------------------------------------------
-  local model = CreateFrame("PlayerModel", "BananaLootlineModel", doll)
+  local model = BBCreateFrame("PlayerModel", "BananaLootlineModel", doll)
   model:SetWidth(190)
   model:SetHeight(360)
   -- Der Client rendert die Figur im unteren Teil des Rahmens; oben
@@ -1171,7 +1171,7 @@ local function StatBackdrop(f)
 end
 
 function UI:BuildStatBox(parent, x, side, default)
-  local box = CreateFrame("Frame", nil, parent)
+  local box = BBCreateFrame("Frame", nil, parent)
   box:SetWidth(SB_W)
   box:SetHeight(SB_H)
   box:SetPoint("TOPLEFT", parent, "TOPLEFT", x, 0)
@@ -1179,7 +1179,7 @@ function UI:BuildStatBox(parent, x, side, default)
   box.default = default
 
   -- Kopf: dunkle Leiste, Titel mittig, Pfeilknopf rechts
-  local head = CreateFrame("Button", nil, box)
+  local head = BBCreateFrame("Button", nil, box)
   head:SetWidth(SB_W); head:SetHeight(SB_HEAD)
   head:SetPoint("TOPLEFT", box, "TOPLEFT", 0, 0)
   StatBackdrop(head)
@@ -1189,7 +1189,7 @@ function UI:BuildStatBox(parent, x, side, default)
   ht:SetTextColor(1, 0.82, 0)
   head.text = ht
 
-  local arrow = CreateFrame("Button", nil, head)
+  local arrow = BBCreateFrame("Button", nil, head)
   arrow:SetWidth(18); arrow:SetHeight(18)
   arrow:SetPoint("RIGHT", head, "RIGHT", -1, 0)
   arrow:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up")
@@ -1199,7 +1199,7 @@ function UI:BuildStatBox(parent, x, side, default)
 
   -- Auswahlmenue ueber das Standard-Dropdown des Clients
   ddCounter = ddCounter + 1
-  local dd = CreateFrame("Frame", "BananaLootlineStatDD" .. ddCounter, box, "UIDropDownMenuTemplate")
+  local dd = BBCreateFrame("Frame", "BananaLootlineStatDD" .. ddCounter, box, "UIDropDownMenuTemplate")
   dd:Hide()
   dd.initialize = function()
     for i = 1, table.getn(STAT_CATS) do
@@ -1208,7 +1208,7 @@ function UI:BuildStatBox(parent, x, side, default)
       info.text = StatText(cat)
       info.value = cat
       info.checked = (UI:StatBoxCat(box) == cat)
-      info.func = function()
+      info.func = function(btn) local this = btn or this;
         UI:SetStatBoxCat(box, this.value)
         if CloseDropDownMenus then CloseDropDownMenus() end
       end
@@ -1234,7 +1234,7 @@ function UI:BuildStatBox(parent, x, side, default)
   arrow:SetScript("OnClick", Open)
 
   -- Rumpf mit sechs Zeilen
-  local body = CreateFrame("Frame", nil, box)
+  local body = BBCreateFrame("Frame", nil, box)
   body:SetWidth(SB_W); body:SetHeight(SB_H - SB_HEAD - 2)
   body:SetPoint("TOPLEFT", head, "BOTTOMLEFT", 0, -2)
   StatBackdrop(body)
@@ -1274,7 +1274,7 @@ function UI:SetStatBoxCat(box, cat)
 end
 
 function UI:BuildStatsPanel(parent)
-  local p = CreateFrame("Frame", nil, parent)
+  local p = BBCreateFrame("Frame", nil, parent)
   p:SetWidth(SB_W * 2 + SB_GAP)
   p:SetHeight(SB_H)
   p:SetPoint("TOPLEFT", parent, "TOPLEFT", 46, -228)
@@ -1295,7 +1295,14 @@ function UI:UpdateStatsPanel()
     local box = p.boxes[b]
     local cat = self:StatBoxCat(box)
     box.head.text:SetText(StatText(cat))
-    local rows = StatRows(cat)
+    local rows
+    if BB_FOREVER then
+      local okRows, r = pcall(StatRows, cat)
+      rows = okRows and r or {}
+      if not okRows and BBFLog then BBFLog("Lootline: Charakterwerte " .. tostring(cat) .. ": " .. tostring(r)) end
+    else
+      rows = StatRows(cat)
+    end
     for i = 1, 6 do
       local c = box.cells[i]
       local r = rows[i]
@@ -1359,7 +1366,7 @@ end
 function UI:BuildDetailPane()
   local f = self.frame
 
-  local pane = CreateFrame("Frame", nil, f)
+  local pane = BBCreateFrame("Frame", nil, f)
   pane:SetWidth(400)
   pane:SetHeight(HEIGHT - 150)
   pane:SetPoint("TOPRIGHT", f, "TOPRIGHT", -16, -90)
@@ -1383,12 +1390,12 @@ function UI:BuildDetailPane()
   -- offen, jeder Klick zeichnet die Liste neu. Die Auswahl gilt fuer
   -- beide Ansichten. Logik in Candidates.lua (Cand:SourceFilter).
   ----------------------------------------------------------------
-  local srcBtn = CreateFrame("Button", "BananaLootlineSourceButton", pane, "UIPanelButtonTemplate")
+  local srcBtn = BBCreateFrame("Button", "BananaLootlineSourceButton", pane, "UIPanelButtonTemplate")
   srcBtn:SetHeight(20); srcBtn:SetWidth(150)
   srcBtn:SetPoint("TOPRIGHT", pane, "TOPRIGHT", -10, -8)
   srcBtn:Hide()
 
-  local srcDD = CreateFrame("Frame", "BananaLootlineSourceDD", pane, "UIDropDownMenuTemplate")
+  local srcDD = BBCreateFrame("Frame", "BananaLootlineSourceDD", pane, "UIDropDownMenuTemplate")
   srcDD:Hide()
   srcDD.initialize = function()
     local L = BLL.L
@@ -1406,7 +1413,7 @@ function UI:BuildDetailPane()
         info.value = cat
         info.checked = f[cat] and 1 or nil
         info.keepShownOnClick = 1
-        info.func = function()
+        info.func = function(btn) local this = btn or this;
           C:SetSourceCat(this.value, not C:SourceFilter()[this.value])
           BLL.UI:Refresh()
         end
@@ -1419,7 +1426,7 @@ function UI:BuildDetailPane()
     arm.text = L["SRC_LIGHTER_ARMOR"]
     arm.checked = C:ShowLighterArmor() and 1 or nil
     arm.keepShownOnClick = 1
-    arm.func = function()
+    arm.func = function(btn) local this = btn or this;
       C:SetShowLighterArmor(not C:ShowLighterArmor())
       BLL.UI:Refresh()
     end
@@ -1446,7 +1453,7 @@ function UI:BuildDetailPane()
   -- Alles haengt an einem eigenen Rahmen, damit die Listenansichten
   -- ihn mit einem Aufruf ausblenden koennen.
   ----------------------------------------------------------------
-  local sv = CreateFrame("Frame", nil, pane)
+  local sv = BBCreateFrame("Frame", nil, pane)
   sv:SetAllPoints(pane)
   sv:Hide()
   pane.slotView = sv
@@ -1456,7 +1463,7 @@ function UI:BuildDetailPane()
   end
 
   local function SectionBar(y)
-    local bar = CreateFrame("Frame", nil, sv)
+    local bar = BBCreateFrame("Frame", nil, sv)
     bar:SetWidth(366); bar:SetHeight(22)
     bar:SetPoint("TOPLEFT", sv, "TOPLEFT", 10, y)
     local bg = bar:CreateTexture(nil, "BACKGROUND")
@@ -1511,7 +1518,7 @@ function UI:BuildDetailPane()
   sv.secCur = SectionBar(TOP - 10)
   sv.secCur.text:SetText(BLL.locale == "deDE" and "Angelegt" or "Equipped")
 
-  local cur = CreateFrame("Button", nil, sv)
+  local cur = BBCreateFrame("Button", nil, sv)
   cur:SetWidth(366); cur:SetHeight(56)
   cur:SetPoint("TOPLEFT", sv, "TOPLEFT", 10, TOP - 36)
   Highlight(cur)
@@ -1552,7 +1559,7 @@ function UI:BuildDetailPane()
   local UP_TOP, UP_STEP = TOP - 130, 64
   pane.rows = {}
   for i = 1, UPGRADE_ROWS do
-    local row = CreateFrame("Button", nil, sv)
+    local row = BBCreateFrame("Button", nil, sv)
     row:SetWidth(366)
     row:SetHeight(60)
     row:SetPoint("TOPLEFT", sv, "TOPLEFT", 10, UP_TOP - (i - 1) * UP_STEP)
@@ -1684,7 +1691,7 @@ function UI:BuildDetailPane()
   pane.wheel = Wheel
 
   for i = 1, LL_ROWS do
-    local row = CreateFrame("Button", nil, pane)
+    local row = BBCreateFrame("Button", nil, pane)
     row:SetWidth(366)
     row:SetHeight(26)
     row:EnableMouseWheel(true)
@@ -1809,7 +1816,7 @@ function UI:BuildDetailPane()
 
   -- Bildlaufleiste. Erscheint nur, wenn die Liste laenger als der
   -- sichtbare Bereich ist.
-  local sb = CreateFrame("Slider", nil, pane)
+  local sb = BBCreateFrame("Slider", nil, pane)
   sb:SetOrientation("VERTICAL")
   sb:SetWidth(12)
   sb:SetPoint("TOPRIGHT", pane, "TOPRIGHT", -6, -36)
@@ -2277,7 +2284,7 @@ function UI:ShowDetail(slotKey)
   -- Bereich 1: angelegtes Teil
   ----------------------------------------------------------------
   local cur = sv.cur
-  cur.slotID = GetInventorySlotInfo(slotKey)
+  cur.slotID = BLLSlotInfo(slotKey)
   cur.hasItem = (data ~= nil)
 
   if data then

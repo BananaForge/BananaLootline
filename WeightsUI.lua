@@ -146,7 +146,7 @@ end
 -- Kleiner Pfeilknopf. Klick: ein Schritt, Shift-Klick: zehn Schritte.
 -- Die Pfeile des Chatfensters gibt es in beiden Clients.
 function X:ArrowButton(row, kind, dir)
-  local b = CreateFrame("Button", nil, row)
+  local b = BBCreateFrame("Button", nil, row)
   b:SetWidth(16); b:SetHeight(16)
   local tex = "Interface\\ChatFrame\\UI-ChatIcon-Scroll" .. kind
   b:SetNormalTexture(tex .. "-Up")
@@ -187,7 +187,7 @@ function X:Init()
   -- Die Lasche sitzt im linken Zwischenrand zwischen Fensterkante und
   -- Slot-Spalte, senkrecht mittig zur Puppe.
   local doll = BLL.UI and BLL.UI.doll
-  local tab = CreateFrame("Button", "BananaLootlineWeightsTab", main)
+  local tab = BBCreateFrame("Button", "BananaLootlineWeightsTab", main)
   tab:SetWidth(12); tab:SetHeight(56)
   if doll then
     tab:SetPoint("RIGHT", doll, "LEFT", -1, 0)
@@ -216,7 +216,7 @@ function X:Init()
   tab:SetScript("OnLeave", function() GameTooltip:Hide() end)
   self.tab = tab
 
-  local p = CreateFrame("Frame", "BananaLootlineWeights", main)
+  local p = BBCreateFrame("Frame", "BananaLootlineWeights", main)
   p:SetWidth(WIDTH); p:SetHeight(main:GetHeight() - 40)
   p:SetPoint("TOPRIGHT", main, "TOPLEFT", -2, -20)
   p:SetBackdrop({
@@ -241,11 +241,11 @@ function X:Init()
   p.sub = sub
 
   -- Vorlage: Werte eines Talentbaums der Klasse in die Felder laden
-  local presetBtn = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
+  local presetBtn = BBCreateFrame("Button", nil, p, "UIPanelButtonTemplate")
   presetBtn:SetWidth(WIDTH - 28); presetBtn:SetHeight(20)
   presetBtn:SetPoint("TOPLEFT", sub, "BOTTOMLEFT", 0, -6)
   p.presetBtn = presetBtn
-  local dd = CreateFrame("Frame", "BananaLootlineWeightsDD", p, "UIDropDownMenuTemplate")
+  local dd = BBCreateFrame("Frame", "BananaLootlineWeightsDD", p, "UIDropDownMenuTemplate")
   dd:Hide()
   dd.initialize = function()
     local W = BLL.Weights
@@ -258,7 +258,7 @@ function X:Init()
         local info = {}
         info.text = W:SpecName(specs[i].name)
         info.value = i
-        info.func = function()
+        info.func = function(btn) local this = btn or this;
           if CloseDropDownMenus then CloseDropDownMenus() end
           X:Load(this.value)
           X:Refresh()
@@ -277,7 +277,7 @@ function X:Init()
   X.rowCount = rows
   p.rows = {}
   for i = 1, rows do
-    local r = CreateFrame("Frame", nil, p)
+    local r = BBCreateFrame("Frame", nil, p)
     r:SetWidth(WIDTH - 24); r:SetHeight(ROW_H)
     r:SetPoint("TOPLEFT", p, "TOPLEFT", 12, top - (i - 1) * ROW_H)
     local bg = r:CreateTexture(nil, "BACKGROUND")
@@ -303,7 +303,7 @@ function X:Init()
     local down = X:ArrowButton(r, "Down", -1)
     down:SetPoint("RIGHT", r, "RIGHT", -70, 0)
     r.down = down
-    local e = CreateFrame("EditBox", nil, r, "InputBoxTemplate")
+    local e = BBCreateFrame("EditBox", nil, r, "InputBoxTemplate")
     e:SetWidth(40); e:SetHeight(16)
     e:SetPoint("RIGHT", r, "RIGHT", -24, 0)
     e:SetAutoFocus(false)
@@ -341,12 +341,12 @@ function X:Init()
   thumb:SetWidth(3)
   p.thumb = thumb
 
-  local apply = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
+  local apply = BBCreateFrame("Button", nil, p, "UIPanelButtonTemplate")
   apply:SetWidth(120); apply:SetHeight(22)
   apply:SetPoint("BOTTOMLEFT", p, "BOTTOMLEFT", 14, 14)
   apply:SetText(L["WT_APPLY"])
   apply:SetScript("OnClick", function() X:Apply() end)
-  local reset = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
+  local reset = BBCreateFrame("Button", nil, p, "UIPanelButtonTemplate")
   reset:SetWidth(120); reset:SetHeight(22)
   reset:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", -14, 14)
   reset:SetText(L["WT_RESET"])

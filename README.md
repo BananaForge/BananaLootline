@@ -2,7 +2,7 @@
 
 **Gear and Loot planner for OctoWoW.** Answers two questions: *What's worth upgrading?* and *Where do I go?*
 
-An addon for Vanilla 1.12 running *Mysteries of Azeroth*. Part of [BananaForge](https://github.com/BananaForge).
+An addon for Vanilla 1.12 running *Mysteries of Azeroth* and for the Forever client (same download, the addon detects the client). Part of [BananaForge](https://github.com/BananaForge).
 
 ---
 

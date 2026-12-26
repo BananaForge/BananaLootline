@@ -101,7 +101,7 @@ local COMMON = {
 ------------------------------------------------------------------
 -- Spezialisierung erkennen
 --
--- GetTalentTabInfo liefert pro Baum die vergebenen Punkte. Der Baum
+-- BLLGetTalentTabInfo liefert pro Baum die vergebenen Punkte. Der Baum
 -- mit den meisten gilt als Spezialisierung.
 --
 -- Unter 10 vergebenen Punkten insgesamt wird NICHT geraten: auf
@@ -113,13 +113,13 @@ local COMMON = {
 Weights.MIN_POINTS = 10
 
 function Weights:DetectSpec()
-  if not GetNumTalentTabs then return nil end
+  if not BLLGetNumTalentTabs then return nil end
 
   local best, bestPoints, total = nil, -1, 0
   local bestName = nil
 
-  for i = 1, GetNumTalentTabs() do
-    local name, _, points = GetTalentTabInfo(i)
+  for i = 1, BLLGetNumTalentTabs() do
+    local name, _, points = BLLGetTalentTabInfo(i)
     points = points or 0
     total = total + points
     if points > bestPoints then

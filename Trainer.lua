@@ -63,7 +63,7 @@ end
 local scanTip
 local function ScanTip()
   if scanTip or not CreateFrame then return scanTip end
-  scanTip = CreateFrame("GameTooltip", "BananaLootlineTrainerScan", UIParent, "GameTooltipTemplate")
+  scanTip = BBCreateFrame("GameTooltip", "BananaLootlineTrainerScan", UIParent, "GameTooltipTemplate")
   return scanTip
 end
 
@@ -79,7 +79,7 @@ function T:Describe(i)
   if not pcall(tip.SetTrainerService, tip, i) then return nil end
   local lines = {}
   for k = 2, tip:NumLines() do
-    local fs = getglobal("BananaLootlineTrainerScanTextLeft" .. k)
+    local fs = BBGetGlobal("BananaLootlineTrainerScanTextLeft" .. k)
     local t = fs and fs:GetText()
     if t and t ~= "" then table.insert(lines, t) end
   end
@@ -111,7 +111,7 @@ function T:TrainerTitle()
   local n = tip:NumLines() or 0
   if n > 3 then n = 3 end
   for k = 2, n do
-    local fs = getglobal("BananaLootlineTrainerScanTextLeft" .. k)
+    local fs = BBGetGlobal("BananaLootlineTrainerScanTextLeft" .. k)
     local t = fs and fs:GetText()
     local _, _, inner = string.find(t or "", "^<(.+)>$")
     if inner then title = inner break end
@@ -347,7 +347,7 @@ end
 -- Ereignisse
 ------------------------------------------------------------------
 
-local ev = CreateFrame("Frame")
+local ev = BBCreateFrame("Frame")
 ev:RegisterEvent("TRAINER_SHOW")
 ev:RegisterEvent("TRAINER_UPDATE")
 ev:RegisterEvent("PLAYER_LEVEL_UP")
@@ -398,7 +398,7 @@ function X:Init()
   -- Fensterkante, senkrecht mittig zur Liste. Der Pfeil steht mittig
   -- in der Lasche, die Zahl lernbarer Eintraege darueber.
   local pane = BLL.UI and BLL.UI.detail
-  local tab = CreateFrame("Button", "BananaLootlineExtrasTab", main)
+  local tab = BBCreateFrame("Button", "BananaLootlineExtrasTab", main)
   tab:SetWidth(12); tab:SetHeight(56)
   if pane then
     tab:SetPoint("LEFT", pane, "RIGHT", 1, 0)
@@ -430,7 +430,7 @@ function X:Init()
   tab:SetScript("OnLeave", function() GameTooltip:Hide() end)
   self.tab = tab
 
-  local p = CreateFrame("Frame", "BananaLootlineExtras", main)
+  local p = BBCreateFrame("Frame", "BananaLootlineExtras", main)
   p:SetWidth(WIDTH); p:SetHeight(main:GetHeight() - 40)
   p:SetPoint("TOPLEFT", main, "TOPRIGHT", 2, -20)
   p:SetBackdrop({
@@ -451,7 +451,7 @@ function X:Init()
   -- Passt nicht alles hinein, scrollt das Mausrad.
   p.rows = {}
   for i = 1, ROWS do
-    local r = CreateFrame("Button", nil, p)
+    local r = BBCreateFrame("Button", nil, p)
     r:SetWidth(WIDTH - 24); r:SetHeight(ROW_H)
     r:SetPoint("TOPLEFT", p, "TOPLEFT", 12, -40 - (i - 1) * ROW_H)
     local bg = r:CreateTexture(nil, "BACKGROUND")
@@ -541,7 +541,7 @@ function X:Entries()
   -- und der Text liegt ueber den Nachbarzeilen, 1.12 schneidet ab.
   local function note(text)
     local line = ""
-    for w in string.gfind(text, "%S+") do
+    for w in BBgfind(text, "%S+") do
       if line ~= "" and string.len(line) + 1 + string.len(w) > X.WRAP then
         add({ kind = "line", text = "|cff888888" .. line .. "|r" })
         line = w

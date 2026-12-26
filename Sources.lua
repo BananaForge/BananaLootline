@@ -750,7 +750,7 @@ local function CaptureRestriction(tooltip, itemID)
   -- laeuft verzoegert, in der Zwischenzeit kann der Zeiger weiter sein.
   -- Ohne diesen Abgleich bekaeme der falsche Gegenstand die Sperre.
   if entry.n then
-    local first = getglobal(name .. "TextLeft1")
+    local first = BBGetGlobal(name .. "TextLeft1")
     local title = first and first:GetText()
     if title and title ~= "" and title ~= entry.n then return end
   end
@@ -759,7 +759,7 @@ local function CaptureRestriction(tooltip, itemID)
   -- Beim eigenen Zusatzblock abbrechen, damit wir nicht unsere eigenen
   -- Zeilen auswerten.
   for i = 2, n do
-    local fs = getglobal(name .. "TextLeft" .. i)
+    local fs = BBGetGlobal(name .. "TextLeft" .. i)
     local txt = fs and fs:GetText()
     if txt == "|cffffcc33Banana|cffffffffLootline|r" then break end
     if BLL.Scanner:IsRestrictionLine(txt) then
@@ -781,7 +781,7 @@ end
 ------------------------------------------------------------------
 
 local captureQueue = nil
-local captureFrame = CreateFrame("Frame", "BananaLootlineTooltipWatcher")
+local captureFrame = BBCreateFrame("Frame", "BananaLootlineTooltipWatcher")
 captureFrame:SetScript("OnUpdate", function()
   if not captureQueue then return end
   local id = captureQueue
@@ -870,6 +870,30 @@ end
 -- Setter merkt sich den Link, bevor der Tooltip gebaut wird.
 ------------------------------------------------------------------
 
+if BB_FOREVER then
+  local function TipLink(self)
+    if not self.GetItem then return nil end
+    local ok, _, l = pcall(self.GetItem, self)
+    if not ok or not l or (issecretvalue and issecretvalue(l)) then return nil end
+    return l
+  end
+  local names = { "SetHyperlink", "SetBagItem", "SetInventoryItem", "SetLootItem" }
+  for i = 1, table.getn(names) do
+    if GameTooltip[names[i]] and hooksecurefunc then
+      hooksecurefunc(GameTooltip, names[i], function(self)
+        local l = TipLink(self)
+        pendingLink = l
+        if l then pcall(AppendSources, self, l) end
+      end)
+    end
+  end
+  if GameTooltip.HookScript then
+    GameTooltip:HookScript("OnHide", function()
+      lastTooltipItem = nil
+      pendingLink = nil
+    end)
+  end
+else
 local origSetHyperlink = GameTooltip.SetHyperlink
 GameTooltip.SetHyperlink = function(self, link)
   pendingLink = link
@@ -914,4 +938,5 @@ GameTooltip.Hide = function(self)
   lastTooltipItem = nil
   pendingLink = nil
   origHide(self)
+end
 end

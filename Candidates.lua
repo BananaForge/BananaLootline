@@ -990,9 +990,9 @@ local STANDING = { Hated = 1, Hostile = 2, Unfriendly = 3, Neutral = 4,
 
 function Cand:ReadReputation()
   local rep = {}
-  if GetNumFactions and GetFactionInfo then
-    for i = 1, GetNumFactions() do
-      local name, _, standing, _, _, _, isHeader = GetFactionInfo(i)
+  if BLLGetNumFactions and BLLGetFactionInfo then
+    for i = 1, BLLGetNumFactions() do
+      local name, _, standing, _, _, _, isHeader = BLLGetFactionInfo(i)
       if name and not isHeader and standing then rep[name] = standing end
     end
   end
@@ -1931,7 +1931,7 @@ end
 -- Motor
 ------------------------------------------------------------------
 
-local driver = CreateFrame("Frame", "BananaLootlineCandidateDriver")
+local driver = BBCreateFrame("Frame", "BananaLootlineCandidateDriver")
 
 -- Neue Waffenfertigkeit gelernt oder Talent gesetzt: beim naechsten
 -- Bewerten neu einlesen.

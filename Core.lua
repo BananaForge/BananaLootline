@@ -4,7 +4,7 @@
 
   Lua 5.0 / WoW 1.12 Hinweise, die im ganzen Addon gelten:
     - kein '#'-Operator      -> table.getn()
-    - kein string.gmatch     -> string.gfind()
+    - kein string.gmatch     -> BBgfind()
     - kein select()/varargs  -> arg1..argN in Event-Handlern
     - Frame-Handler nutzen die globalen 'this' und 'arg1'
 ------------------------------------------------------------------------]]
@@ -17,7 +17,7 @@ local L = BLL.L
 -- wird die Version in der TOC; BLL:Version() liest sie von dort.
 -- Bis 0.22.5 stand hier eine zweite, von Hand gepflegte Nummer, und
 -- sie lief auseinander: die TOC sagte 0.22.5, der Selbsttest 0.21.1.
-BLL.VERSION_FALLBACK = "0.24.7"
+BLL.VERSION_FALLBACK = "0.24.8"
 
 ------------------------------------------------------------------
 -- Ausgabe
@@ -109,7 +109,7 @@ end
 -- Init
 ------------------------------------------------------------------
 
-local frame = CreateFrame("Frame", "BananaLootlineCore")
+local frame = BBCreateFrame("Frame", "BananaLootlineCore")
 frame:RegisterEvent("VARIABLES_LOADED")
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("PLAYER_LEVEL_UP")
@@ -143,7 +143,8 @@ frame:SetScript("OnEvent", function()
     BLL.pendingInitialScans = { 4, 12 }
     BLL.initialScanTimer = 0
 
-    BLL:Print(L["LOADED"] .. " |cff666666(v" .. (BLL:Version() or "?") .. ")|r")
+    BLL:Print(L["LOADED"] .. " |cff666666(v" .. (BLL:Version() or "?") .. ")|r"
+      .. (BB_FOREVER and " |cff66ccffForever|r |cff666666/bllfe|r" or ""))
     if BLL.migrated then
       BLL:Print(L["MIGRATED"])
     end
@@ -545,10 +546,10 @@ SlashCmdList["BANANALOOTLINE"] = function(msg)
     -- Die Rufzeile stammt nicht vom Client, sondern von einem anderen
     -- Addon. Diese Uebersicht engt ein, welches in Frage kommt.
     BLL:Print(L["HOOKS_HEAD"])
-    local n = GetNumAddOns and GetNumAddOns() or 0
+    local n = BLLGetNumAddOns and BLLGetNumAddOns() or 0
     local found = 0
     for i = 1, n do
-      local name, _, _, enabled = GetAddOnInfo(i)
+      local name, _, _, enabled = BLLGetAddOnInfo(i)
       if enabled and name and name ~= "BananaLootline" then
         local low = string.lower(name)
         if string.find(low, "atlas") or string.find(low, "pfui")
@@ -812,8 +813,8 @@ SlashCmdList["BANANALOOTLINE"] = function(msg)
       BLL:Print(string.format(L["SPEC_FOUND"],
         BLL.Weights.activeSpec or name or "?", total or 0))
     end
-    for i = 1, GetNumTalentTabs() do
-      local n, _, p = GetTalentTabInfo(i)
+    for i = 1, (BLLGetNumTalentTabs and BLLGetNumTalentTabs() or 0) do
+      local n, _, p = BLLGetTalentTabInfo(i)
       DEFAULT_CHAT_FRAME:AddMessage("   " .. (n or i) .. ": " .. (p or 0))
     end
 

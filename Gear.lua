@@ -45,7 +45,7 @@ Gear.DISPLAY_ONLY_SLOTS = {
 
 for i = 1, table.getn(Gear.DISPLAY_ONLY_SLOTS) do
   local s2 = Gear.DISPLAY_ONLY_SLOTS[i]
-  s2.id = GetInventorySlotInfo(s2.key)
+  s2.id = BLLSlotInfo(s2.key)
 end
 
 function Gear:SlotLabel(slot)
@@ -55,7 +55,7 @@ end
 -- Slot-IDs einmalig aufloesen
 local slotIDs = {}
 for i = 1, table.getn(Gear.SLOTS) do
-  local id = GetInventorySlotInfo(Gear.SLOTS[i].key)
+  local id = BLLSlotInfo(Gear.SLOTS[i].key)
   slotIDs[Gear.SLOTS[i].key] = id
   Gear.SLOTS[i].id = id
 end

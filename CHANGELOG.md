@@ -2,6 +2,10 @@
 
 Alle nennenswerten Änderungen an BananaLootline. Neueste Version oben.
 
+## 0.24.8
+
+- **Ein Addon für beide Clients.** Derselbe Download läuft jetzt im 1.12er Client und im Forever-Client, das Addon erkennt selbst, wo es läuft. Im 1.12er Client ändert sich an der Bedienung nichts. Es sind neue Dateien dabei: WoW nach dem Update einmal ganz neu starten.
+
 ## 0.24.7
 
 - **Statgewichte: Hoch- und Runter-Knöpfe.** Neben jedem Eingabefeld sitzen jetzt zwei Pfeile. Ein Klick ändert den Wert um 0,1 (bei Rüstung, Leben, Mana und Blockwert um 0,01), Shift-Klick um das Zehnfache. Der Wert geht nie unter 0. Wie bisher wird erst mit „Übernehmen“ gespeichert.

@@ -29,8 +29,10 @@ function MB:Place()
   if not self.button then return end
   local a = math.rad(Settings().angle or MB.DEFAULT_ANGLE)
   self.button:ClearAllPoints()
+  local r = RADIUS
+  if BB_FOREVER and Minimap.GetWidth then r = Minimap:GetWidth() / 2 + 10 end
   self.button:SetPoint("CENTER", Minimap, "CENTER",
-    math.cos(a) * RADIUS, math.sin(a) * RADIUS)
+    math.cos(a) * r, math.sin(a) * r)
 end
 
 -- Winkel aus der Mausposition relativ zur Kartenmitte.
@@ -45,7 +47,7 @@ end
 function MB:Init()
   if self.button or not Minimap then return end
 
-  local b = CreateFrame("Button", "BananaLootlineMinimapButton", Minimap)
+  local b = BBCreateFrame("Button", "BananaLootlineMinimapButton", Minimap)
   b:SetWidth(33); b:SetHeight(33)
   b:SetFrameStrata("MEDIUM")
   b:SetFrameLevel(8)
@@ -57,11 +59,18 @@ function MB:Init()
   icon:SetTexture(ICON)
   icon:SetWidth(24); icon:SetHeight(24)
   icon:SetPoint("CENTER", b, "CENTER", 0, 1)
+  if BB_FOREVER then
+    b:SetWidth(31); b:SetHeight(31)
+    icon:SetWidth(19); icon:SetHeight(19)
+    icon:ClearAllPoints()
+    icon:SetPoint("TOPLEFT", b, "TOPLEFT", 6, -6)
+  end
   b.icon = icon
 
   local border = b:CreateTexture(nil, "OVERLAY")
   border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
   border:SetWidth(56); border:SetHeight(56)
+  if BB_FOREVER then border:SetWidth(50); border:SetHeight(50) end
   border:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
 
   b:SetScript("OnClick", function()
